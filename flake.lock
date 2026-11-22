@@ -38,11 +38,25 @@
         ]
       },
       "locked": {
+<<<<<<< Updated upstream
         "lastModified": 1795287863,
         "narHash": "sha256-3El08Vc+IJ0HbwbsHNl6rjU60Jurrm5rPtCAGiwILi8=",
+||||||| Stash base
+        "lastModified": 1795099002,
+        "narHash": "sha256-zGovyCHMMawcqJK+HIANawaSczgTR391jr11My9YaN4=",
+=======
+        "lastModified": 1795275397,
+        "narHash": "sha256-g/3GMiJA740mI1ZR6OXum5dLEC8bznjh2gZAkws/Z1I=",
+>>>>>>> Stashed changes
         "owner": "AvengeMedia",
         "repo": "DankMaterialShell",
+<<<<<<< Updated upstream
         "rev": "745a805d3dc049cc2d036b791fbac27dd348ef42",
+||||||| Stash base
+        "rev": "35657a5f674b5b3552d1dc7ecafdc266acd27e6d",
+=======
+        "rev": "affea850d83502193697d9dd27f5a0d6683ce6a4",
+>>>>>>> Stashed changes
         "type": "github"
       },
       "original": {

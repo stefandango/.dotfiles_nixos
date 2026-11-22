@@ -34,8 +34,23 @@ let
   '';
 
   reviewPluginDir = "${config.xdg.configHome}/herdr/local-plugins/review";
+
+  # The hc templates behind ai-kit's task-start flow (ai-kit/herdr/templates).
+  # hc only reads ~/.config/herdr-core/templates, with no setting to point it
+  # elsewhere, so each one is linked in. Out-of-store symlinks, like pi.nix's
+  # links into ai-kit: an edit in the checkout takes effect without a rebuild.
+  # Per file rather than the whole folder, so templates made by hand can sit
+  # beside them; a new template in ai-kit needs a line below. On a host
+  # without the checkout the links dangle and hc simply does not list them.
+  hcTemplate = name: config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/Dev/ai-kit/herdr/templates/${name}.md";
 in
 {
+  xdg.configFile."herdr-core/templates/task-orchestrator.md".source = hcTemplate "task-orchestrator";
+  xdg.configFile."herdr-core/templates/recon.md".source = hcTemplate "recon";
+  xdg.configFile."herdr-core/templates/developer.md".source = hcTemplate "developer";
+  xdg.configFile."herdr-core/templates/review.md".source = hcTemplate "review";
+
   # herdr (agent multiplexer) appearance + keybindings.
   #
   # This is a read-only symlink managed by home-manager, so herdr cannot
