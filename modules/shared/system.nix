@@ -50,5 +50,8 @@
     btop
     ripgrep
     nix-output-monitor
+
+    # Hardware keys
+    pynitrokey  # nitropy: Nitrokey management + firmware updates (`nitropy nk3 update`)
   ];
 }

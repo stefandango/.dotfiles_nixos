@@ -114,6 +114,10 @@
       batteryNotifier.enable = true;
       users = [ vars.user ];
     };
+    # udev rules for Nitrokey devices, so nitropy / nitrokey-app2 can reach the
+    # key (incl. firmware updates: `nitropy nk3 update`) without sudo. macOS
+    # needs nothing equivalent.
+    nitrokey.enable = true;
     # Required for Bluetooth controller firmware (otherwise hci0 FW download
     # fails with -19 on boot). Also enables AMD microcode updates via the
     # default in hardware-configuration.nix.
