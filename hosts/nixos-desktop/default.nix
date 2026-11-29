@@ -40,10 +40,30 @@
     # option and `initrd.systemd.enable` is now an assertion error -- don't set it.
     # Graphical boot splash — hides raw systemd/kernel output behind a clean
     # NixOS logo so transient early-boot messages don't flash on the TTY.
-    plymouth = {
+    #
+    # Theme: nixos-chase -- the NixOS logo with a light running round the six
+    # lambdas (github:DanielTallon/nix-packages, MIT + CC BY 4.0 logo). Pinned by
+    # rev and built from its package.nix with fetchFromGitHub rather than taken
+    # as a flake input, which would drag in its own nixpkgs-26.05, flake-utils
+    # and nixGL. Frames are rendered at build time and drawn 1:1 (no runtime
+    # scaling), so `height` is in real pixels: 640 is ~30% of the 2160-tall
+    # panel. "nixos-chase-glitch" (settings.glitch = 2) adds glitch bursts.
+    # Previous theme, if this one misbehaves:
+    #   theme = "nixos-bgrt"; themePackages = [ pkgs.nixos-bgrt-plymouth ];
+    plymouth = let
+      nixPackagesSrc = pkgs.fetchFromGitHub {
+        owner = "DanielTallon";
+        repo = "nix-packages";
+        rev = "e927c3f8a5538e13b60f11403969bea737f4b848";
+        hash = "sha256-vVAvF9YuyJ65HOKq7SVskTh7zYbZyg95KLLhAlKfj2A=";
+      };
+      nixos-chase = pkgs.callPackage "${nixPackagesSrc}/plymouth-nixos-chase/package.nix" {
+        settings.height = 640;
+      };
+    in {
       enable = true;
-      theme = "nixos-bgrt";
-      themePackages = [ pkgs.nixos-bgrt-plymouth ];
+      theme = "nixos-chase";
+      themePackages = [ nixos-chase ];
     };
     kernelParams = [
       # NOTE: amdgpu.dcdebugmask=0x610 (disable PSR/PSR-SU/Panel Replay) was a

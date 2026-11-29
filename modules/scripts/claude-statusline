@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Claude Code status line. Claude Code pipes a JSON blob on stdin on every
+# refresh; we print one line:
+#
+#   .dotfiles  main* ↑1  Opus 5.5  [█░░░░░░░░░] 42k/1M  +120 -34
+#
+# Registered in ~/.claude/settings.json as {"type":"command","command":
+# "~/.claude/statusline.sh"}. settings.json itself must stay a plain writable
+# file (Claude Code rewrites it), so only this script is linked by
+# home-manager -- see modules/shared/zsh.nix.
+#
+# Field names checked against Claude Code 2.1.332. Every field is optional:
+# missing ones are skipped, never printed as "null".
+
+input=$(cat)
+
+IFS=$'\x1f' read -r dir model used size pct added removed < <(
+  jq -r '[
+    (.workspace.current_dir // .cwd // ""),
+    (.model.display_name // ""),
+    (.context_window.total_input_tokens // ""),
+    (.context_window.context_window_size // ""),
+    (.context_window.used_percentage // ""),
+    (.cost.total_lines_added // 0),
+    (.cost.total_lines_removed // 0)
+  ] | map(tostring) | join("\u001f")' <<<"$input"
+)
+
+dim=$'\e[2m' bold=$'\e[1m' reset=$'\e[0m'
+red=$'\e[31m' green=$'\e[32m' yellow=$'\e[33m' blue=$'\e[34m' magenta=$'\e[35m' cyan=$'\e[36m'
+
+parts=()
+
+# Directory: basename only (a wt worktree shows as its feature name).
+[[ -n $dir ]] && parts+=("${bold}${blue}${dir##*/}${reset}")
+
+# Git: branch, * when dirty, ↑/↓ against upstream. --no-optional-locks so a
+# refresh never takes index.lock while the user runs git themselves.
+if [[ -n $dir ]] && branch=$(git -C "$dir" --no-optional-locks symbolic-ref --short -q HEAD 2>/dev/null ||
+  git -C "$dir" --no-optional-locks rev-parse --short HEAD 2>/dev/null); then
+  g="${magenta}${branch}"
+  [[ -n $(git -C "$dir" --no-optional-locks status --porcelain 2>/dev/null | head -1) ]] && g+="${yellow}*"
+  if counts=$(git -C "$dir" --no-optional-locks rev-list --left-right --count '@{upstream}...HEAD' 2>/dev/null); then
+    read -r behind ahead <<<"$counts"
+    ((ahead > 0)) && g+=" ${green}↑${ahead}"
+    ((behind > 0)) && g+=" ${red}↓${behind}"
+  fi
+  parts+=("${g}${reset}")
+fi
+
+[[ -n $model ]] && parts+=("${cyan}${model}${reset}")
+
+# Human token count: 950, 42k, 1.2M.
+fmt_tokens() {
+  local n=$1
+  if ((n >= 1000000)); then
+    awk -v n="$n" 'BEGIN { s = sprintf("%.1f", n / 1000000); sub(/\.0$/, "", s); print s "M" }'
+  elif ((n >= 1000)); then
+    echo "$((n / 1000))k"
+  else
+    echo "$n"
+  fi
+}
+
+# Context: 10-cell bar, green <50%, yellow <80%, red from 80%. Before the
+# first API response used_percentage is null and this is skipped.
+if [[ -n $pct ]]; then
+  p=$(printf '%.0f' "$pct")
+  filled=$((p / 10))
+  ((filled > 10)) && filled=10
+  bar=""
+  for ((i = 1; i <= 10; i++)); do
+    if ((i <= filled)); then bar+="█"; else bar+="░"; fi
+  done
+  if ((p >= 80)); then c=$red; elif ((p >= 50)); then c=$yellow; else c=$green; fi
+  if [[ -n $used && -n $size ]]; then
+    label="$(fmt_tokens "$used")/$(fmt_tokens "$size")"
+  else
+    label="${p}%"
+  fi
+  parts+=("${c}[${bar}] ${label}${reset}")
+fi
+
+((added > 0 || removed > 0)) && parts+=("${green}+${added}${reset} ${red}-${removed}${reset}")
+
+out=""
+for part in "${parts[@]}"; do
+  out+="${out:+${dim}  ${reset}}${part}"
+done
+printf '%s' "$out"

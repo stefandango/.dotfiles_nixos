@@ -60,6 +60,14 @@
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
 
+		# DMS's login screen. It left the DMS repo in 2026-11 (DMS's own
+		# nixosModules.greeter is now only a warning that points here).
+		# Configured in modules/nixos/greetd.nix.
+		dank-greeter = {
+			url = "github:duxlabs-dev/dux-greeter";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
+
 		# Deliberately does NOT follow nixpkgs — see nixpkgs-darwin-stable above.
 		hunk = {
 			url = "github:modem-dev/hunk";

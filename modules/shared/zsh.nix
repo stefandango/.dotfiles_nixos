@@ -34,6 +34,14 @@
       executable = true;
     };
 
+    # Claude Code status line. Only the script is linked: ~/.claude/settings.json
+    # must stay a plain writable file (Claude Code rewrites it), and points here
+    # via "statusLine": {"type": "command", "command": "~/.claude/statusline.sh"}.
+    ".claude/statusline.sh" = {
+      source = ../scripts/claude-statusline;
+      executable = true;
+    };
+
     "Scripts/projstats" = {
       source = ../scripts/projstats;
       executable = true;

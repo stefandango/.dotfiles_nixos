@@ -28,35 +28,43 @@
         "type": "github"
       }
     },
-    "dank-material-shell": {
+    "dank-greeter": {
       "inputs": {
         "dank-qml-common": "dank-qml-common",
         "dux-qt-base": "dux-qt-base",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795621027,
+        "narHash": "sha256-9xOF3pjZgyzsQYIXT5THUsIBFIsP2E4XiVwND4x+qhM=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-greeter",
+        "rev": "a25b9e594f937166b6b7978f8de6b3faec76863d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-greeter",
+        "type": "github"
+      }
+    },
+    "dank-material-shell": {
+      "inputs": {
+        "dank-qml-common": "dank-qml-common_2",
+        "dux-qt-base": "dux-qt-base_2",
         "flake-compat": "flake-compat",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-<<<<<<< Updated upstream
         "lastModified": 1795287863,
         "narHash": "sha256-3El08Vc+IJ0HbwbsHNl6rjU60Jurrm5rPtCAGiwILi8=",
-||||||| Stash base
-        "lastModified": 1795099002,
-        "narHash": "sha256-zGovyCHMMawcqJK+HIANawaSczgTR391jr11My9YaN4=",
-=======
-        "lastModified": 1795275397,
-        "narHash": "sha256-g/3GMiJA740mI1ZR6OXum5dLEC8bznjh2gZAkws/Z1I=",
->>>>>>> Stashed changes
         "owner": "AvengeMedia",
         "repo": "DankMaterialShell",
-<<<<<<< Updated upstream
         "rev": "745a805d3dc049cc2d036b791fbac27dd348ef42",
-||||||| Stash base
-        "rev": "35657a5f674b5b3552d1dc7ecafdc266acd27e6d",
-=======
-        "rev": "affea850d83502193697d9dd27f5a0d6683ce6a4",
->>>>>>> Stashed changes
         "type": "github"
       },
       "original": {
@@ -66,6 +74,22 @@
       }
     },
     "dank-qml-common": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795443720,
+        "narHash": "sha256-PNc4vXmHEng0cpxDbpD1VqvJ6OmpBhVvv2z987b/ke0=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qml-common",
+        "rev": "73bd713f8603bd65864c76dc820f2120b7b82f22",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-qml-common",
+        "type": "github"
+      }
+    },
+    "dank-qml-common_2": {
       "flake": false,
       "locked": {
         "lastModified": 1795211080,
@@ -123,6 +147,27 @@
       }
     },
     "dux-qt-base": {
+      "inputs": {
+        "nixpkgs": [
+          "dank-greeter",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795538649,
+        "narHash": "sha256-3UpeTixe9NFABM3NA/Y6tU+0GwZn706++27PkrH6S3o=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-base",
+        "rev": "1f768a313e9813e505e17d9436403fdcbce02c64",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-qt-base",
+        "type": "github"
+      }
+    },
+    "dux-qt-base_2": {
       "inputs": {
         "nixpkgs": [
           "dank-material-shell",
@@ -438,6 +483,7 @@
     },
     "root": {
       "inputs": {
+        "dank-greeter": "dank-greeter",
         "dank-material-shell": "dank-material-shell",
         "darwin": "darwin",
         "home-manager": "home-manager",
