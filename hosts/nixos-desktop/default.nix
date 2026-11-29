@@ -296,9 +296,10 @@
     # protontricks now provided by programs.steam.protontricks.enable (wrapped for the FHS env)
 
     # Gaming. Steam brings its own Proton/SteamLinuxRuntime; wine and winetricks
-    # are back for Anarchy Online (Project Rubi-Ka), which runs outside Steam via
-    # ~/Scripts/ao-launch.sh -- raw `wine`, one WINEPREFIX per multibox instance
-    # under ~/Games. Lutris is deliberately not restored with them: the launcher
+    # are back for Anarchy Online (Project Rubi-Ka), whose original client runs
+    # outside Steam via ~/Scripts/ao-launch.sh -- raw `wine`, one WINEPREFIX per
+    # multibox instance under ~/Games. (PRK's new Spiritech client is native and
+    # needs no wine, only the nix-ld libraries below.) Lutris is deliberately not restored with them: the launcher
     # always called wine directly, and lutris's 32-bit FHS env is what used to
     # drag in the i686 openldap that the TEMP[openldap-nocheck] overlay in
     # flake.nix exists to work around.
@@ -377,7 +378,34 @@
 
   # Programs
   programs = {
-    nix-ld.enable = true;
+    nix-ld = {
+      enable = true;
+      # Added to the module's base set (zlib, openssl, curl, ...; the lists
+      # merge). For Spiritech, Project Rubi-Ka's native AO client, unpacked
+      # by hand in ~/Games/spiritech: its NativeAOT Avalonia launcher dies
+      # without ICU, then dlopens X11 (libICE first) and needs fontconfig for
+      # SkiaSharp. steam-run is not a substitute -- it lacks libICE.
+      libraries = with pkgs; [
+        icu
+        fontconfig
+        freetype
+        libGL
+        vulkan-loader
+        libxkbcommon
+        wayland
+        alsa-lib
+        libpulseaudio
+        libx11
+        libice
+        libsm
+        libxcursor
+        libxext
+        libxi
+        libxrandr
+        libxrender
+        libxfixes
+      ];
+    };
     zsh.enable = true;  # Enable zsh system-wide
     gnupg.agent = {
       enable = true;

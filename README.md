@@ -546,12 +546,17 @@ Shift_R+F12       # toggle HUD
 Shift_R+F1        # cycle FPS cap 165 → 60 → uncapped
 ```
 
-Anarchy Online (Project Rubi-Ka) runs outside Steam under raw wine-staging, one
-prefix per multibox instance under `~/Games`:
+Anarchy Online (Project Rubi-Ka) comes in two clients. **Spiritech**, PRK's new
+native client, is unpacked in `~/Games/spiritech` (its launcher self-updates and
+downloads the client there), runs through nix-ld (libraries in the host's
+`programs.nix-ld.libraries`) and has a "Spiritech" desktop entry; addons such as
+ndGUI install from its Addon Manager. The **original** client runs outside Steam
+under raw wine-staging, one prefix per multibox instance under `~/Games`, with
+the ao-vk renderer and ndGUI. Its Windows launcher was removed, so it is frozen
+at its last patch:
 
 ```bash
 ao-launch.sh setup      # create the prefixes
-ao-launch.sh launcher   # PRK launcher (patching)
 ao-launch.sh [1|2|3]    # launch all, or one, instance; `stop` kills them
 ```
 

@@ -8,8 +8,13 @@
 #   ao-launch.sh 2         # Launch only instance 2 (Fixer)
 #   ao-launch.sh 3         # Launch only instance 3 (Bureaucrat)
 #   ao-launch.sh setup     # Create wine prefixes and show setup instructions
-#   ao-launch.sh launcher  # Start the PRK launcher (patching / DirectX layer)
-#   ao-launch.sh launcher 2  # ...for instance 2's prefix
+#
+# This is the *original* PRK client under Wine (ao-vk, AOReloaded, ndGUI). Its
+# Windows launcher was removed 2026-11-29 in favour of Spiritech, PRK's native
+# client (~/Games/spiritech, own launcher, no Wine). Nothing patches this client
+# any more: it is frozen at its last patch, and stops working if PRK ever makes
+# a new original-client patch mandatory. The launcher, its logs and its
+# DirectX-layer packs are archived in ~/.cache/prk-old-launcher.tar.zst.
 #
 # Env:
 #   AO_MANGOHUD=1          # overlay FPS/frametimes on the launched client(s)
@@ -17,17 +22,17 @@
 . "$HOME/Scripts/hypr-compat.sh"
 
 AO_BASE="$HOME/Games"
-# Project Rubi-Ka installs the client here, not the old Funcom retail path.
-# The PRK launcher (drive_c/PRK/PRK.Launcher.exe) owns patching; this script
-# only launches the already-patched client.
+# Project Rubi-Ka installed the client here, not the old Funcom retail path.
 AO_DIR="drive_c/PRK/client"
 
-# Args the PRK launcher passes to the client. IA is the login server address as
-# a little-endian uint32 (2642997703 -> 199.241.136.157), IP is the port, UI
-# starts at the character screen. If PRK ever moves the server, the current
-# values are logged on every launcher start in drive_c/PRK/logs/launcher*.txt
-# as: "Ithaca - <ip>:<port> (IA <n> IP <n>)".
-AO_ARGS=(IA 2642997703 IP 7000 UI)
+# Args the PRK launcher passed to the client. IA is the login server address as
+# a little-endian uint32, IP is the port, UI starts at the character screen.
+# Ithaca moved from 199.241.136.157 (IA 2642997703) to 5.161.243.214 by
+# 2026-10-15. If it moves again, the Spiritech launcher logs the current pair on
+# every start in ~/Games/spiritech/logs/launcher*.txt as
+# "Ithaca - <ip>:<port> (IA <n> IP <n>)"; to compute IA from an address:
+#   python3 -c 'import socket,struct;print(struct.unpack("<I",socket.inet_aton("1.2.3.4"))[0])'
+AO_ARGS=(IA 3606290693 IP 7000 UI)
 
 # MangoHud FPS/frametime overlay, opt-in via AO_MANGOHUD=1. With the ao-vk
 # renderer (randy31.dll in the client folder) it loads as an implicit Vulkan
@@ -70,11 +75,9 @@ setup_prefixes() {
     done
     echo ""
     echo "Next steps:"
-    echo "  1. Install the client into the first prefix by running the PRK launcher:"
-    echo "     WINEPREFIX=$AO_BASE/ao-adventurer wine \\"
-    echo "       $AO_BASE/ao-adventurer/drive_c/PRK/PRK.Launcher.exe"
-    echo "     (unzip win.zip from the PRK portal into drive_c/PRK first, then press"
-    echo "      Play/Patch twice -- once self-updates the launcher, once fetches the client)"
+    echo "  1. The PRK Windows launcher that installed the client is gone (see the"
+    echo "     header of this script); a client folder must already exist in"
+    echo "     $AO_BASE/ao-adventurer/$AO_DIR"
     echo ""
     echo "  2. Clone that install into the other prefixes. -l hardlinks instead of"
     echo "     copying, which keeps ~3.2G per extra instance off the disk; the client"
@@ -221,34 +224,6 @@ fi
 # Setup
 if [ "$1" = "setup" ]; then
     setup_prefixes
-    exit 0
-fi
-
-# Start the PRK launcher instead of the game. Launching AnarchyOnline.exe
-# directly (what everything below does) skips patching entirely, so run this
-# after a PRK client update, and to reach settings the client itself does not
-# expose -- notably DirectXLayer, which selects the bundled dgVoodoo2 builds.
-# Keep it on aoia-resfix with ao-vk: "Default" drops dgVoodoo's DDraw.dll into
-# the client folder, and ao-vk wants wine's own DirectDraw.
-# Defaults to instance 1's prefix; each prefix patches independently.
-if [ "$1" = "launcher" ]; then
-    idx=$(( ${2:-1} - 1 ))
-    if [ "$idx" -lt 0 ] || [ "$idx" -ge "${#INSTANCES[@]}" ]; then
-        echo "ERROR: instance must be 1-${#INSTANCES[@]}"
-        exit 1
-    fi
-    IFS=':' read -r name dir _ _ _ <<< "${INSTANCES[$idx]}"
-    prefix="$AO_BASE/$dir"
-    launcher_dir="$prefix/drive_c/PRK"
-
-    if [ ! -f "$launcher_dir/PRK.Launcher.exe" ]; then
-        echo "ERROR: PRK launcher not found at: $launcher_dir/PRK.Launcher.exe"
-        echo "Run 'ao-launch.sh setup' first."
-        exit 1
-    fi
-
-    echo "Starting PRK launcher for $name ($prefix)"
-    (cd "$launcher_dir" && WINEPREFIX="$prefix" WINEDEBUG=-all wine ./PRK.Launcher.exe)
     exit 0
 fi
 

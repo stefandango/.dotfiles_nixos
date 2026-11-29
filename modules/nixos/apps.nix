@@ -24,4 +24,18 @@
         # Device access comes from hardware.nitrokey.enable in the host.
         nitrokey-app2
     ];
+
+    # Spiritech, Project Rubi-Ka's native Anarchy Online client. Not packaged:
+    # its launcher self-updates and downloads the client next to itself, so it
+    # lives unpacked in a writable ~/Games/spiritech (linux-x64.zip from
+    # patches.project-rk.com/spiritech/launcher/). It runs through nix-ld; the
+    # libraries it needs are in the host's programs.nix-ld.libraries.
+    home-manager.users.${vars.user}.xdg.desktopEntries.spiritech = {
+        name = "Spiritech";
+        genericName = "Anarchy Online (Project Rubi-Ka)";
+        exec = "/home/${vars.user}/Games/spiritech/PRK.Launcher";
+        settings.Path = "/home/${vars.user}/Games/spiritech";
+        categories = [ "Game" ];
+        terminal = false;
+    };
 }
