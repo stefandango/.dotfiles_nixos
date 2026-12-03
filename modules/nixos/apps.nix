@@ -9,7 +9,7 @@
         azuredatastudio
         github-copilot-intellij-agent
         vscode-fhs
-        jetbrains.rider
+        #jetbrains.rider
         zed-editor
         discord
         hyperhdr
