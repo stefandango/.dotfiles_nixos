@@ -222,6 +222,15 @@ in
 		-- this RDNA4 (RX 9070 XT) driver. 240 needs ~17 of 25.9 Gbps and is solid.
 		local DUAL_MAX_HZ = 250
 
+		-- Session-only HDR state for the LG, flipped by lgToggleHdr() below. Any
+		-- mode change by the follower or a config reload puts it back to SDR.
+		local lgHdr = false
+		-- SDR content (the desktop, non-HDR apps) is mapped into HDR at
+		-- sdrbrightness x the default SDR white, which on this panel looks
+		-- noticeably dimmer than SDR mode. The wiki gives 1.0-2.0 as the typical
+		-- range (default 1.0); tuned by eye. Only affects HDR mode.
+		local LG_HDR_SDR_BRIGHTNESS = 1.4
+
 		-- Ground truth for which EDID is live *right now*, read straight from the
 		-- kernel. hl.get_monitors() lags a hotplug by several event rounds:
 		-- monitor.added fires while available_modes still describes the panel's
@@ -286,6 +295,9 @@ in
 					local matches = w and m.width == w and m.height == h
 						and math.abs(m.refresh_rate - r) < 1.0
 					if w and not matches then
+						-- A new mode is applied in SDR (8-bit sRGB, the rule's
+						-- defaults), so the HDR toggle state resets with it.
+						lgHdr = false
 						hl.monitor({
 							output   = "desc:" .. LG_DESC,
 							mode     = string.format("%dx%d@%.2f", w, h, r),
@@ -304,6 +316,51 @@ in
 		hl.on("monitor.layout_changed",  lgFollowDualMode)
 		hl.on("config.reloaded",         lgFollowDualMode)
 		hl.on("hyprland.start",          lgFollowDualMode)
+
+		-- HDR toggle for the LG (bound to SUPER + SHIFT + H below).
+		--
+		-- The panel's EDID advertises 10 bpc, BT.2020 and SMPTE ST2084 (PQ) with
+		-- ~604 cd/m2 peak, so Hyprland takes the luminance range from the EDID and
+		-- nothing is hand-tuned here. "hdredid" is HDR with the panel's own EDID
+		-- primaries rather than generic BT.2020.
+		--
+		-- The desktop stays 8-bit sRGB on purpose: some screen-capture clients
+		-- break on a 10-bit output, and SDR content gains nothing from it.
+		-- render.cm_auto_hdr (default 1) can also flip the panel when a fullscreen
+		-- client asks for HDR, but it does so at whatever bitdepth is live (8, so
+		-- banding) and is unreliable with Wine's Wayland driver -- this key is the
+		-- dependable path. Games need the Steam launch option
+		--   PROTON_ENABLE_WAYLAND=1 PROTON_ENABLE_HDR=1 %command%
+		-- (GE-Proton 10+); XWayland clients cannot output HDR at all.
+		--
+		-- 5K only. Dual mode runs uncompressed at ~93% of the HBR3 link already
+		-- (see DUAL_MAX_HZ above); 10 bpc adds 25% and would drop the link. 5K is
+		-- DSC-compressed, so the wire rate barely moves.
+		--
+		-- Each toggle is a modeset (a DP link re-train), like a VRR transition.
+		-- If the panel ever blanks on it: press the key again, or SUPER + SHIFT + R
+		-- (config reload re-applies the static 8-bit sRGB rule).
+		local function lgToggleHdr()
+			for _, m in ipairs(hl.get_monitors()) do
+				if m.description:find(LG_DESC, 1, true) then
+					if m.width ~= 5120 then
+						hl.dispatch(hl.dsp.exec_cmd("notify-send -u low 'HDR' 'Only available in 5K mode'"))
+						return
+					end
+					lgHdr = not lgHdr
+					hl.monitor({
+						output   = "desc:" .. LG_DESC,
+						mode     = "5120x2160@120",
+						position = "auto",
+						scale    = 1,
+						bitdepth = lgHdr and 10 or 8,
+						cm       = lgHdr and "hdredid" or "srgb",
+						sdrbrightness = lgHdr and LG_HDR_SDR_BRIGHTNESS or 1.0,
+					})
+					hl.dispatch(hl.dsp.exec_cmd("notify-send -u low 'HDR' '" .. (lgHdr and "On (10-bit, hdredid)" or "Off (8-bit sRGB)") .. "'"))
+				end
+			end
+		end
 
 		-------------------------------
 		---- ENVIRONMENT VARIABLES ----
@@ -541,6 +598,7 @@ ${shellBinds}
 			hl.dispatch(hl.dsp.exec_cmd("notify-send -u low 'Layout' '" .. currentLayout .. "'"))
 		end)
 		hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("${pkgs.hyprland}/bin/hyprctl reload"))
+		hl.bind("SUPER + SHIFT + H", lgToggleHdr)  -- LG HDR on/off, see the MONITORS section
 		hl.bind("SUPER + F", hl.dsp.window.fullscreen())
 		hl.bind("print", hl.dsp.exec_cmd([[${pkgs.grimblast}/bin/grimblast --notify --freeze --wait 1 copysave area ~/Pictures/$(date +%Y-%m-%dT%H%M%S).png]]))
 		-- Was `code:49` under hyprlang. The Lua bind parser silently swallows

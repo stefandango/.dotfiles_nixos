@@ -8,7 +8,7 @@ This is a cross-platform Nix configuration repository supporting both NixOS (Lin
 
 ## Architecture
 
-- **flake.nix**: Main entry point. Inputs: `nixpkgs` (unstable), `home-manager`, `darwin`, `dank-material-shell` (the desktop shell), `hunk` (git diff viewer), `zen-browser`, `nix-claude-code`, `mcp-nixos`, `nixvim` (**declared but unused**, see `nix/`), `nixpkgs-darwin-stable` (a `TEMP` pin that only `hunk` follows), and `nixpkgs-insync` (a `TEMP` pin to an older unstable rev, used only for insync). Outputs: `nixosConfigurations.stefan`, `darwinConfigurations.Stefans-MacBook-Pro`, and a `devShells.default` with `nixpkgs-fmt` + `nil`
+- **flake.nix**: Main entry point. Inputs: `nixpkgs` (unstable), `home-manager`, `darwin`, `dank-material-shell` (the desktop shell), `hunk` (git diff viewer), `zen-browser`, `nix-claude-code`, `mcp-nixos`, `nix-index-database` (prebuilt index for command-not-found, `nix-locate` and comma, wired in `home/default.nix`), `nixvim` (**declared but unused**, see `nix/`), `nixpkgs-darwin-stable` (a `TEMP` pin that only `hunk` follows), and `nixpkgs-insync` (a `TEMP` pin to an older unstable rev, used only for insync). Outputs: `nixosConfigurations.stefan`, `darwinConfigurations.Stefans-MacBook-Pro`, and a `devShells.default` with `nixpkgs-fmt` + `nil`
 - **hosts/**: Host-specific system configurations
   - `macbook/`: Darwin host (`Stefans-MacBook-Pro`) — system defaults, Homebrew casks (incl. `herdr-app`) + brews (`uv`, `herdr`), Touch ID, fonts
   - `nixos-desktop/`: NixOS host (`stefan`) — boot/plymouth (GRUB `configurationLimit = 4`, `/boot` is 511 MB), AMD RX 9070 XT, PipeWire, Steam/GameMode, polkit rules, CIFS automount, plus `hardware-configuration.nix`. Its comments are the record of the hardware incidents (DP 2.1 black screen, Dual Mode, CoreCtrl removal)
@@ -85,7 +85,7 @@ Current entries: `hunk-darwin-nixpkgs`, `insync-nixpkgs-pin` (flake.nix), `mcp-n
 ### System Management Commands
 ```bash
 # Core Nix commands (available everywhere) — run as the user, not sudo
-nixswitch         # nom build, then activate (snapshots DMS settings first on NixOS)
+nixswitch         # nom build, dix package diff, then activate (snapshots DMS settings first on NixOS)
 nixup             # Update flake inputs → workaround report → nixswitch; calls out DMS moves
 nixtest           # nix flake check ~/.dotfiles
 nixbuild          # Build the system closure only (alias)
@@ -191,7 +191,8 @@ system clipboard. There are no repo-defined Neovim keymaps.
 ### Hyprland (NixOS)
 Keybinds live in `modules/nixos/hyprland.nix` (`shellBinds` for the DMS IPC
 calls, the rest under `KEYBINDINGS`); the README carries the table.
-`SUPER+Shift+plus` shows DMS's generated keybind reference. Autostart:
+`SUPER+Shift+plus` shows DMS's generated keybind reference. `SUPER+Shift+H` toggles HDR on
+the LG (5K only; Dual Mode has no link bandwidth for 10-bit -- see the MONITORS section). Autostart:
 `dms run`, openrazer-daemon, nm-applet, pypr, insync.
 
 ## Configuration Variables

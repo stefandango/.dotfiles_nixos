@@ -1,4 +1,4 @@
-{ config, lib, pkgs, vars, ... }:
+{ config, lib, pkgs, vars, inputs, ... }:
 
 {
   # Home Manager configuration that works on both platforms
@@ -46,7 +46,15 @@
   imports = [
     ../modules/shared/default.nix
     ../theme/theming.nix
+    inputs.nix-index-database.homeModules.nix-index
   ];
+
+  # Prebuilt nix-index database (flake input, refreshed by `nixup`). Gives zsh a
+  # command-not-found handler that names the package providing a missing
+  # command, `nix-locate` for "which package ships this file", and comma:
+  # `, cowsay hi` runs a program without installing it.
+  programs.nix-index.enable = true;  # zsh integration follows programs.zsh
+  programs.nix-index-database.comma.enable = true;
 
   # Cross-platform home packages
   home.packages = with pkgs; [

@@ -52,13 +52,28 @@ else
     SWITCH_CMD="sudo nixos-rebuild switch --flake $HOME/.dotfiles#stefan"
 fi
 
-if nom build "$BUILD_TARGET" "$@"; then
+# The build result goes to a throwaway out-link (not ./result in whatever
+# directory this was run from), which is what the dix diff below reads.
+link_dir=$(mktemp -d)
+trap 'rm -rf "$link_dir"' EXIT
+
+if nom build "$BUILD_TARGET" --out-link "$link_dir/result" "$@"; then
     build_end=$(date +%s)
     build_time=$((build_end - build_start))
 
     echo ""
     echo "✅ Build completed in ${build_time}s"
     echo ""
+
+    # What this switch changes, as package versions: running system vs the
+    # closure just built. Shown before activation; informational only (no
+    # prompt -- nixup calls this non-interactively). Never fatal.
+    if command -v dix >/dev/null 2>&1 && [[ -e /run/current-system ]]; then
+        echo "Changes against the running system:"
+        dix diff /run/current-system "$link_dir/result" || true
+        echo ""
+    fi
+
     echo "🔄 Activating configuration..."
     echo ""
 

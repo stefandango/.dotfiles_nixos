@@ -15,6 +15,7 @@
     codex
     tokei
     tealdeer
+    dix   # closure diff; nixswitch shows one before activating
     #opencode
   ];
 
@@ -272,9 +273,8 @@
         "docker"
         "docker-compose"
         "colored-man-pages"
-        # "command-not-found" removed: no-op on NixOS without
-        # programs.command-not-found or nix-index (the handler script it sources
-        # doesn't exist). Set up nix-index-database to get this feature properly.
+        # No "command-not-found" plugin: it sources a handler that does not exist
+        # on NixOS. programs.nix-index (home/default.nix) installs the real one.
         "history"
         "copypath"
       ];

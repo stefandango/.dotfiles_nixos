@@ -68,6 +68,14 @@
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
 
+		# Weekly prebuilt nix-index database, so command-not-found and comma (`,`)
+		# work without running a local `nix-index` (which takes ~10 minutes and
+		# goes stale). Wired in home/default.nix.
+		nix-index-database = {
+			url = "github:nix-community/nix-index-database";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
+
 		# Deliberately does NOT follow nixpkgs — see nixpkgs-darwin-stable above.
 		hunk = {
 			url = "github:modem-dev/hunk";

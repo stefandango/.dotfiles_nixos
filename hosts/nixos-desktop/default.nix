@@ -144,6 +144,13 @@
     enableRedistributableFirmware = true;
   };
 
+  # Device firmware updates from LVFS (motherboard UEFI where the vendor
+  # publishes there, NVMe, USB peripherals). Nothing updates on its own:
+  #   fwupdmgr refresh && fwupdmgr get-updates    # look
+  #   fwupdmgr update                             # apply (asks per device)
+  # The Nitrokey has its own updater (nitropy, above); GPU VBIOS is not on LVFS.
+  services.fwupd.enable = true;
+
   # PulseAudio (disabled in favor of PipeWire)
   services.pulseaudio.enable = false;
 
@@ -463,6 +470,24 @@
     enable = true;
     package = pkgs.ananicy-cpp;
     rulesProvider = pkgs.ananicy-cpp;
+  };
+
+  # sched_ext: a BPF CPU scheduler replacing the kernel's default (EEVDF) while
+  # it runs. scx_lavd was written for game frame pacing -- fewer stutters
+  # rather than more average FPS. Added 2026-12-13 as an experiment.
+  #
+  # Not services.scx: nixpkgs removed that in favour of scx-loader, a daemon
+  # that switches schedulers at runtime with no rebuild:
+  #   scxctl get                    # what is running
+  #   scxctl switch -s scx_bpfland  # try another one
+  #   scxctl stop                   # back to the kernel scheduler (EEVDF)
+  # If the kernel finds a problem in a BPF scheduler it unloads it and falls
+  # back to EEVDF by itself, so a bad scheduler cannot wedge the machine.
+  # Drop this block if A/B testing shows no gain. Coexists with ananicy-cpp,
+  # which only sets nice levels.
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_lavd";
   };
 
   # Docker

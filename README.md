@@ -117,7 +117,7 @@ After that, every wallpaper change re-patches GTK automatically.
 
 ```bash
 # Core Nix commands (available everywhere)
-nixswitch         # Build with nom, then activate (snapshots DMS settings first on NixOS)
+nixswitch         # Build with nom, show the package diff (dix), then activate (snapshots DMS settings first on NixOS)
 nixup             # Update flake inputs, report stale workarounds, then nixswitch
 nixtest           # nix flake check ~/.dotfiles (evaluate without building)
 nixbuild          # Build the system closure only (alias, no activation)
@@ -131,6 +131,8 @@ nixhome           # Find and remove clutter in ~ (result symlinks, stale history
 # Enhanced Nix helpers
 nixsearch firefox # Search packages with detailed info
 nixinfo           # Show Nix version, generation, store size and available commands
+, cowsay hi        # comma: run any nixpkgs program without installing it
+nix-locate bin/rg # Which package ships a file (prebuilt nix-index database)
 
 # NixOS only
 nixupdates        # How far behind nixpkgs we are, and what a rebuild would move
@@ -410,6 +412,7 @@ nm-applet, openrazer-daemon and Insync.
 | `SUPER+U` | NixOS updates popout (only while the pill is on the bar, i.e. when behind) |
 | `SUPER+Shift+plus` | DMS keybind reference, generated from the live binds |
 | `SUPER+Shift+R` | Reload Hyprland config |
+| `SUPER+Shift+H` | HDR on/off for the LG (10-bit, `hdredid`; 5K mode only) |
 
 Steam games (`steam_app_*`) go to workspace 10 fullscreen, except their
 launcher/splash windows, which float. Validate config edits without restarting:
@@ -559,6 +562,14 @@ at its last patch:
 ao-launch.sh setup      # create the prefixes
 ao-launch.sh [1|2|3]    # launch all, or one, instance; `stop` kills them
 ```
+
+**HDR:** add `PROTON_ENABLE_WAYLAND=1 PROTON_ENABLE_HDR=1 %command%` (GE-Proton 10+)
+to a game's launch options and press `SUPER+Shift+H` before starting it. The
+desktop stays 8-bit SDR; XWayland games cannot output HDR.
+
+**CPU scheduler:** `scx_lavd` (sched_ext) runs via scx-loader as an experiment.
+`scxctl get` / `scxctl switch -s scx_bpfland` / `scxctl stop` change it at
+runtime, no rebuild.
 
 Lutris and CoreCtrl were removed (Lutris's 32-bit FHS env dragged in a broken
 i686 openldap; CoreCtrl's overdrive table triggered a Navi48 SMU lockup). GPU
