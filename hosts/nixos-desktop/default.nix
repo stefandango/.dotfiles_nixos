@@ -421,6 +421,11 @@
     steam = {
       enable = true;
       gamescopeSession.enable = true;
+      # Remote Play / Steam Link: discovery on UDP 27031-27036, streaming on
+      # TCP 27036-27037. With the NixOS firewall on, the TV finds the PC via
+      # the broadcast but the session never gets through -- it sits on
+      # "Connecting" forever.
+      remotePlay.openFirewall = true;
       # Extra libraries + tools injected into Steam's FHS env (replaces the old
       # nixpkgs.config.packageOverrides steam.override { extraPkgs = ...; }).
       # MangoHud must live here so its Vulkan implicit layer is visible to
